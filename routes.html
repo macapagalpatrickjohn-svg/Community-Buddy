@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Routes | Community Buddy</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="routes">
+    <nav>
+        <a href="home.html" class="logo">
+            <img src="logo.jpg" alt="Community Buddy logo" class="logo-icon">
+            <div>
+                <div style="font-weight: 700;">Community Buddy</div>
+                <div style="font-size: 11px; opacity: 0.85;">Community Mobility</div>
+            </div>
+        </a>
+         <ul class="nav-links">
+    <li><a href="home.html">Home</a></li>
+    <li><a href="schedules.html">Schedules</a></li>
+    <li><a href="fares.html">Fares</a></li>
+    <li><a href="terminal.html">Terminal</a></li>
+    <li><a href="routes.html">Routes</a></li>
+
+    <!-- USER PROFILE -->
+    <li id="userProfile"></li>
+</ul>
+    </nav>
+
+    <main>
+        <section class="section">
+            <div class="container">
+                <h2 class="section-title">Bus Routes</h2>
+                <p class="section-subtitle">Explore our comprehensive network of bus routes serving all major destinations across the city and surrounding areas.</p>
+
+                <div class="bus-type-tabs">
+                    <button class="bus-type-tab active" data-bus-type="bus">🚌 Bus</button>
+                    <button class="bus-type-tab" data-bus-type="mini-bus">🚐 Mini Bus</button>
+                </div>
+
+                <div class="routes-grid">
+                    <div class="route-card" data-bus-type="bus">
+                        <div class="route-header">
+                            <div class="route-number">SN</div>
+                        </div>
+                        <div class="route-name">Cabanatuan → Baguio</div>
+                        <div class="route-info">
+                            <strong>From:</strong> Cabanatuan Terminal<br>
+                            <strong>To:</strong> Baguio City<br>
+                            <strong>Distance:</strong> ~180 km<br>
+                            <strong>Duration:</strong> 6-7 hours<br>
+                            <strong>Fare:</strong> ₱470 (₱367 discounted)
+                        </div>
+                        <div class="route-schedule">
+                            <strong>Transport:</strong> Solid North<br>
+                            <strong>Schedule:</strong> 2:00 AM - 10:00 PM<br>
+                            <strong>Type:</strong> Air-conditioned <br>
+                            <strong>Note:</strong> Available for Round Trip
+                        </div>
+                    </div>
+
+                    <div class="route-card" data-bus-type="bus">
+                        <div class="route-header">
+                            <div class="route-number">DT</div>
+                        </div>
+                        <div class="route-name">Cabanatuan → Dingalan</div>
+                        <div class="route-info">
+                            <strong>From:</strong> Cabanatuan Terminal<br>
+                            <strong>To:</strong> Dingalan, Aurora<br>
+                            <strong>Distance:</strong> ~60 km<br>
+                            <strong>Duration:</strong> 2-3 hours<br>
+                            <strong>Fare:</strong> ₱160-₱187 (₱130-₱150 discounted)
+                        </div>
+                        <div class="route-schedule">
+                            <strong>Transport:</strong> Dingalan Transit<br>
+                            <strong>Schedule:</strong> 6:00 AM - 8:00 PM<br>
+                            <strong>Type:</strong> AC & Non-AC options <br>
+                            <strong>Note:</strong> Available for Round Trip
+                        </div>
+                    </div>
+
+                    <div class="route-card" data-bus-type="bus">
+                        <div class="route-header">
+                            <div class="route-number">CS</div>
+                        </div>
+                        <div class="route-name">Cabanatuan → Cubao (Cisco)</div>
+                        <div class="route-info">
+                            <strong>From:</strong> Cabanatuan Terminal<br>
+                            <strong>To:</strong> Cubao, Quezon City<br>
+                            <strong>Distance:</strong> ~110 km<br>
+                            <strong>Duration:</strong> 4-5 hours<br>
+                            <strong>Fare:</strong> ₱287 (₱229 discounted)
+                        </div>
+                        <div class="route-schedule">
+                            <strong>Transport:</strong> Cisco<br>
+                            <strong>Schedule:</strong> 12:00 AM - 10:00 PM<br>
+                            <strong>Type:</strong> Air-conditioned  <br>
+                            <strong>Note:</strong> Available for Round Trip
+                        </div>
+                    </div>
+
+                    <div class="route-card" data-bus-type="bus">
+                        <div class="route-header">
+                            <div class="route-number">FS</div>
+                        </div>
+                        <div class="route-name">Cabanatuan → Cubao (Five Star)</div>
+                        <div class="route-info">
+                            <strong>From:</strong> Cabanatuan Terminal<br>
+                            <strong>To:</strong> Cubao, Quezon City<br>
+                            <strong>Distance:</strong> ~110 km<br>
+                            <strong>Duration:</strong> 4-5 hours<br>
+                            <strong>Fare:</strong> ₱315 (₱252 discounted)
+                        </div>
+                        <div class="route-schedule">
+                            <strong>Transport:</strong> Five Star<br>
+                            <strong>Schedule:</strong> 1:30 AM - 9:30 PM<br>
+                            <strong>Type:</strong> Air-conditioned <br>
+                            <strong>Note:</strong> Available for Round Trip
+                        </div>
+                    </div>
+
+                    <div class="route-card" data-bus-type="bus">
+                        <div class="route-header">
+                            <div class="route-number">FP</div>
+                        </div>
+                        <div class="route-name">Cabanatuan → Pasay</div>
+                        <div class="route-info">
+                            <strong>From:</strong> Cabanatuan Terminal<br>
+                            <strong>To:</strong> Pasay City<br>
+                            <strong>Distance:</strong> ~120 km<br>
+                            <strong>Duration:</strong> 4-5 hours<br>
+                            <strong>Fare:</strong> ₱329 (₱263 discounted)
+                        </div>
+                        <div class="route-schedule">
+                            <strong>Transport:</strong> Five Star<br>
+                            <strong>Schedule:</strong> 2:30 AM - 10:30 PM<br>
+                            <strong>Type:</strong> Air-conditioned <br>
+                            <strong>Note:</strong> Available for Round Trip
+                        </div>
+                    </div>
+
+                    <div class="route-card" data-bus-type="bus">
+                        <div class="route-header">
+                            <div class="route-number">BW</div>
+                        </div>
+                        <div class="route-name">Cabanatuan → Grace Park</div>
+                        <div class="route-info">
+                            <strong>From:</strong> Cabanatuan Terminal<br>
+                            <strong>To:</strong> Grace Park, Caloocan<br>
+                            <strong>Distance:</strong> ~100 km<br>
+                            <strong>Duration:</strong> 3-4 hours<br>
+                            <strong>Fare:</strong> ₱287 (₱229 discounted)
+                        </div>
+                        <div class="route-schedule">
+                            <strong>Transport:</strong> Baliwag<br>
+                            <strong>Schedule:</strong> 2:50 AM - 10:50 PM<br>
+                            <strong>Type:</strong> Air-conditioned <br>
+                            <strong>Note:</strong> Available for Round Trip
+                        </div>
+                    </div>
+
+                    <div class="route-card" data-bus-type="bus">
+                        <div class="route-header">
+                            <div class="route-number">GB</div>
+                        </div>
+                        <div class="route-name">Cabanatuan → Caloocan</div>
+                        <div class="route-info">
+                            <strong>From:</strong> Cabanatuan Terminal<br>
+                            <strong>To:</strong> Caloocan City<br>
+                            <strong>Distance:</strong> ~95 km<br>
+                            <strong>Duration:</strong> 3-4 hours<br>
+                            <strong>Fare:</strong> Not specified
+                        </div>
+                        <div class="route-schedule">
+                            <strong>Transport:</strong> Golden Bee<br>
+                            <strong>Schedule:</strong> 2:30 AM - 9:15 PM<br>
+                            <strong>Type:</strong> Air-conditioned <br>
+                            <strong>Note:</strong> Available for Round Trip
+                        </div>
+                    </div>
+
+                    <div class="route-card" data-bus-type="mini-bus">
+                        <div class="route-header">
+                            <div class="route-number">MB</div>
+                        </div>
+                        <div class="route-name">Cabanatuan → Bongabon</div>
+                        <div class="route-info">
+                            <strong>From:</strong> Cabanatuan Terminal<br>
+                            <strong>To:</strong> Bongabon, Nueva Ecija<br>
+                            <strong>Distance:</strong> ~45 km<br>
+                            <strong>Duration:</strong> 1.5-2 hours<br>
+                            <strong>Fare:</strong> ₱91 (₱73 discounted)
+                        </div>
+                        <div class="route-schedule">
+                            <strong>Transport:</strong> Bongabon Mini Bus<br>
+                            <strong>Schedule:</strong> 6:00 AM - 8:00 PM<br>
+                            <strong>Type:</strong> Air-conditioned <br>
+                            <strong>Note:</strong> Available for Round Trip
+                        </div>
+                    </div>
+
+                    <div class="route-card" data-bus-type="mini-bus">
+                        <div class="route-header">
+                            <div class="route-number">BM</div>
+                        </div>
+                        <div class="route-name">Cabanatuan → Baguio (Mini Bus)</div>
+                        <div class="route-info">
+                            <strong>From:</strong> Cabanatuan Terminal<br>
+                            <strong>To:</strong> Baguio City<br>
+                            <strong>Distance:</strong> ~180 km<br>
+                            <strong>Duration:</strong> 7-8 hours<br>
+                            <strong>Fare:</strong> ₱320 (₱256 discounted)
+                        </div>
+                        <div class="route-schedule">
+                            <strong>Transport:</strong> Baguio Mini Bus<br>
+                            <strong>Schedule:</strong> 5:00 AM - 9:00 PM<br>
+                            <strong>Type:</strong> Air-conditioned <br>
+                            <strong>Note:</strong> Available for Round Trip
+                        </div>
+                    </div>
+
+                    <div class="route-card" data-bus-type="mini-bus">
+                        <div class="route-header">
+                            <div class="route-number">DM</div>
+                        </div>
+                        <div class="route-name">Cabanatuan → Dingalan (Mini Bus)</div>
+                        <div class="route-info">
+                            <strong>From:</strong> Cabanatuan Terminal<br>
+                            <strong>To:</strong> Dingalan, Aurora<br>
+                            <strong>Distance:</strong> ~60 km<br>
+                            <strong>Duration:</strong> 2.5-3.5 hours<br>
+                            <strong>Fare:</strong> ₱120 (₱96 discounted)
+                        </div>
+                        <div class="route-schedule">
+                            <strong>Transport:</strong> Dingalan Mini Bus<br>
+                            <strong>Schedule:</strong> 6:30 AM - 7:30 PM<br>
+
+                            <strong>Type:</strong> Air-conditioned <br>
+                            <strong>Note:</strong> Available for Round Trip
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>Community Buddy</h4>
+                <p>Keeping communities connected with reliable, friendly, and efficient local transit and support information.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <div class="footer-links">
+                    <a href="home.html">Home</a>
+                    <a href="schedules.html">View Schedules</a>
+                    <a href="fares.html">Check Fares</a>
+                    <a href="terminal.html">Terminal Map</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            © 2026 Community Buddy. All rights reserved.
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        // Bus type filtering functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabs = document.querySelectorAll('.bus-type-tab');
+            const routeCards = document.querySelectorAll('.route-card');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // Remove active class from all tabs
+                    tabs.forEach(t => t.classList.remove('active'));
+                    // Add active class to clicked tab
+                    this.classList.add('active');
+
+                    const selectedType = this.dataset.busType;
+
+                    // Show/hide route cards based on selected type
+                    routeCards.forEach(card => {
+                        const cardType = card.dataset.busType;
+                        if (selectedType === 'bus' && cardType === 'bus') {
+                            card.style.display = '';
+                        } else if (selectedType === 'mini-bus' && cardType === 'mini-bus') {
+                            card.style.display = '';
+                        } else if (selectedType === 'bus' && cardType === 'mini-bus') {
+                            card.style.display = 'none';
+                        } else if (selectedType === 'mini-bus' && cardType === 'bus') {
+                            card.style.display = 'none';
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+    <script>
+function login(event) {
+    event.preventDefault();
+
+    const email = document.querySelector("input[type='email']").value;
+    const password = document.querySelector("input[type='password']").value;
+
+    const users = JSON.parse(localStorage.getItem("users")) || [];
+
+    const foundUser = users.find(user => user.email === email && user.password === password);
+
+    if (foundUser) {
+        localStorage.setItem("loggedInUser", JSON.stringify(foundUser));
+        window.location.href = "home.html";
+    } else {
+        alert("Invalid email or password");
+    }
+}
+</script>
+
+    <script>
+document.addEventListener("DOMContentLoaded", function () {
+    const currentUser = JSON.parse(localStorage.getItem("loggedInUser"));
+
+    if (currentUser) {
+        // Get name before @
+        const name = currentUser.email.split("@")[0];
+
+        document.getElementById("userProfile").innerHTML = `
+            <span> ${name}</span>
+            <button onclick="logout()" class="btn btn-secondary">Logout</button>
+        `;
+    }
+});
+
+function logout() {
+    localStorage.removeItem("loggedInUser");
+    window.location.href = "login.html";
+}
+</script>
+</body>
+</html>

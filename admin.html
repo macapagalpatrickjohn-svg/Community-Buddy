@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — Community Buddy</title>
+  <link rel="icon" href="../assets/logo2.png" type="image/png">
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    
+    :root {
+      --primary: #1e40af;
+      --primary-dark: #1e3a8a;
+      --primary-light: #3b82f6;
+      --success: #10b981;
+      --success-light: #6ee7b7;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --dark: #0f172a;
+      --light: #f8fafc;
+      --border: #e2e8f0;
+      --text-primary: #1e293b;
+      --text-secondary: #64748b;
+      --bg: #f8fafc;
+      --sidebar-bg: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);
+      --sidebar-link: #e0e7ef;
+      --sidebar-link-active: #fff;
+      --sidebar-link-hover: #c7d2fe;
+    }
+
+    body { 
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+      margin: 0;
+      color: #1e293b;
+    }
+
+    .sidebar {
+      width: 260px;
+      flex-shrink: 0;
+      background: var(--sidebar-bg);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: hidden;
+      transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 4px 0 12px rgba(30, 64, 175, 0.08);
+    }
+    
+    .sidebar.collapsed { width: 0; }
+    .sidebar:not(.collapsed) { overflow-y: auto; }
+    .sidebar::-webkit-scrollbar { width: 4px; }
+    .sidebar::-webkit-scrollbar-thumb { background: rgba(134,239,172,0.2); border-radius: 4px; }
+
+    .sidebar-inner { width: 260px; min-width: 260px; display: flex; flex-direction: column; height: 100%; }
+
+    .sidebar-logo {
+      padding: 20px 18px 16px;
+      border-bottom: 1px solid rgba(134,239,172,0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .section-label {
+      padding: 18px 18px 6px;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: rgba(134,239,172,0.45);
+      white-space: nowrap;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: calc(100% - 16px);
+      padding: 10px 14px;
+      margin: 1px 8px;
+      border-radius: 10px;
+      color: var(--sidebar-link);
+      font-size: 0.84rem;
+      font-weight: 500;
+      text-decoration: none;
+      border: none;
+      background: none;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .menu-item:hover  { background: rgba(59,130,246,0.08); color: var(--sidebar-link-hover); }
+    .menu-item.active { background: #1e40af; color: var(--sidebar-link-active); box-shadow: 0 4px 12px rgba(30, 64, 175, 0.2); }
+    
+    .menu-left { display: flex; align-items: center; gap: 11px; }
+    .menu-item .mi { width: 17px; text-align: center; font-size: 0.85rem; flex-shrink: 0; }
+    .active-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; flex-shrink: 0; }
+
+    .collapse-btn {
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.1);
+      border: none;
+      cursor: pointer;
+      color: #86efac;
+      font-size: 0.72rem;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.2s;
+    }
+    .collapse-btn:hover { background: rgba(255,255,255,0.22); }
+
+    .expand-btn {
+      position: fixed;
+      top: 18px;
+      left: 12px;
+      z-index: 200;
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: #1e40af;
+      border: 1px solid rgba(134,239,172,0.25);
+      color: #86efac;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 16px rgba(30,64,175,0.4);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-8px);
+      transition: opacity 0.25s, transform 0.25s, background 0.2s;
+    }
+    .expand-btn.visible { opacity: 1; pointer-events: auto; transform: translateX(0); }
+    .expand-btn:hover { background: #1e3a8a; }
+
+    .sidebar-bottom { margin-top: auto; flex-shrink: 0; }
+    .sidebar-bottom-links { padding: 0 16px 8px; }
+    .sidebar-bottom-links .side-link {
+      display: block;
+      width: 100%;
+      font-size: 0.84rem;
+      padding: 8px 8px;
+      border-radius: 8px;
+      transition: all 0.15s;
+      text-decoration: none;
+      white-space: nowrap;
+      border: none;
+      background: none;
+      text-align: left;
+      cursor: pointer;
+      color: var(--sidebar-link);
+    }
+    .side-link:hover { color: var(--sidebar-link-hover); background: rgba(59,130,246,0.08); }
+
+    .topbar {
+      background: rgba(255,255,255,0.95);
+      border-bottom: 1px solid #e2e8f0;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    
+    .topbar-title-block { transition: margin-left 0.25s ease; }
+    body.sidebar-collapsed .topbar-title-block { margin-left: 46px; }
+
+    .topbar-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--dark);
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .topbar-subtitle {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      margin: 0.25rem 0 0 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .info-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      transition: all 0.2s ease;
+    }
+
+    .main-content { flex: 1; overflow-x: hidden; display: flex; flex-direction: column; min-width: 0; }
+    .content-area { flex: 1; padding: 24px; overflow-y: auto; }
+
+    .stat-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--primary-light));
+    }
+    .stat-card:hover { transform: translateY(-4px); border-color: var(--primary); box-shadow: 0 8px 20px rgba(30, 64, 175, 0.12); }
+    .stat-label { font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-row { display: flex; align-items: center; gap: 14px; }
+    .stat-ico { font-size: 1.8rem; width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: linear-gradient(135deg, rgba(30, 64, 175, 0.1), rgba(59, 130, 246, 0.1)); }
+    .stat-num { font-size: 2rem; font-weight: 800; color: var(--dark); line-height: 1; letter-spacing: -0.02em; }
+
+    .panel { background: white; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0,0,0,0.04); overflow: hidden; transition: all 0.2s ease; }
+    .panel:hover { border-color: var(--primary); box-shadow: 0 8px 16px rgba(30, 64, 175, 0.1); }
+    .panel-head { padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); }
+    .panel-title { font-weight: 700; color: var(--dark); font-size: 1rem; margin: 0; letter-spacing: -0.01em; }
+
+    .form-section { background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); padding: 20px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 24px; }
+    .form-section h3 { margin: 0 0 16px 0; font-size: 1.1rem; font-weight: 700; color: var(--dark); }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 0.875rem; font-weight: 600; color: var(--text-primary); letter-spacing: 0.02em; }
+    .form-group input, .form-group select, .form-group textarea { padding: 10px 12px; border: 2px solid var(--border); border-radius: 8px; font-size: 0.875rem; transition: all 0.2s ease; background: white; font-family: inherit; color: var(--text-primary); }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1); }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+    .form-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+    .btn { padding: 10px 20px; border: none; border-radius: 8px; font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; position: relative; overflow: hidden; }
+    .btn-primary { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: white; box-shadow: 0 4px 12px rgba(30, 64, 175, 0.25); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(30, 64, 175, 0.35); }
+    .btn-secondary { background: var(--light); color: var(--text-primary); border: 2px solid var(--border); }
+    .btn-secondary:hover { background: white; border-color: var(--primary); transform: translateY(-2px); }
+    .btn-sm { padding: 8px 16px; font-size: 0.8rem; }
+    .btn-danger { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; }
+    .btn-danger:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(239, 68, 68, 0.3); }
+    .btn-success { background: linear-gradient(135deg, var(--success) 0%, #059669 100%); color: white; }
+
+    .table-wrapper { overflow-x: auto; border-radius: 10px; }
+    .data-table { width: 100%; border-collapse: collapse; background: white; }
+    .data-table thead { background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); border-bottom: 2px solid var(--border); }
+    .data-table th { padding: 14px 16px; text-align: left; font-weight: 700; color: var(--text-primary); font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .data-table td { padding: 14px 16px; border-bottom: 1px solid var(--border); font-size: 0.875rem; color: var(--text-secondary); }
+    .data-table tbody tr:hover { background: var(--light); }
+    .data-table tbody tr:last-child td { border-bottom: none; }
+
+    .badge { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; border: 1px solid; }
+    .badge-success { background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); color: #166534; border-color: #86efac; }
+    .badge-warning { background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); color: #92400e; border-color: #fcd34d; }
+    .badge-danger { background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%); color: #991b1b; border-color: #fca5a5; }
+    .badge-info { background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); color: #1e40af; border-color: #93c5fd; }
+    .badge-yellow { background: linear-gradient(135deg, #fef9c3 0%, #fef08a 100%); color: #713f12; border-color: #fde047; }
+    .badge-red { background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%); color: #991b1b; border-color: #fca5a5; }
+
+    .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); backdrop-filter: blur(4px); }
+    .modal.show { display: flex; align-items: center; justify-content: center; }
+    .modal-content { background: white; padding: 24px; border-radius: 12px; max-width: 500px; width: 90%; box-shadow: 0 20px 40px rgba(0,0,0,0.15); max-height: 90vh; overflow-y: auto; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+    .modal-header h2 { margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--dark); }
+    .modal-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-secondary); }
+
+    #pageLoader { position: fixed; inset: 0; background: rgba(30,64,175,0.15); backdrop-filter: blur(4px); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+    #pageLoader.show { opacity: 1; pointer-events: auto; }
+    .spinner { width: 48px; height: 48px; border: 4px solid rgba(255,255,255,0.2); border-top-color: #3b82f6; border-radius: 50%; animation: spin 0.8s linear infinite; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+    .f1 { animation: fadeUp 0.4s 0.05s ease both; }
+    .f2 { animation: fadeUp 0.4s 0.12s ease both; }
+    .f3 { animation: fadeUp 0.4s 0.19s ease both; }
+
+    @media (max-width: 768px) {
+      .sidebar { width: 0; }
+      .topbar { padding: 12px 16px; }
+      .topbar-title { font-size: 1.4rem; }
+      .content-area { padding: 16px; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    .btn-delete {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.btn-delete:hover {
+    background-color: #b02a37;
+}
+  </style>
+
+  <script>
+const currentUser = JSON.parse(localStorage.getItem("loggedInUser"));
+
+if (!currentUser || currentUser.role !== "admin") {
+    window.location.href = "login.html";
+}
+</script>
+</head>
+<body>
+  <div id="pageLoader">
+    <div class="spinner"></div>
+    <p style="color: white; margin-top: 16px; font-weight: 500; font-size: 0.875rem;">Loading...</p>
+  </div>
+
+  <div class="flex min-h-screen">
+    <button class="expand-btn" id="expandBtn" title="Open sidebar">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-inner">
+        <div class="sidebar-logo">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-full bg-blue-800 flex items-center justify-center shadow overflow-hidden">
+                <img src="logo.jpg" alt="Logo" class="w-full h-full object-cover" />      
+              </div>
+              <div>
+                <p class="text-white font-bold text-sm leading-tight">Community Buddy</p>
+                <p class="text-blue-300 text-[10px] tracking-widest uppercase">Admin Panel</p>
+              </div>
+            </div>
+          </button>
+          <button class="collapse-btn" id="collapseBtn" title="Collapse sidebar">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+        </div>
+
+        <div class="section-label">Management</div>
+        <nav class="space-y-0.5 px-2">
+          <button type="button" class="menu-item active" data-section="schedule">
+            <div class="menu-left"><i class="fa-solid fa-calendar mi"></i>Schedule</div>
+            <span class="active-dot"></span>
+          </button>
+          <button type="button" class="menu-item" data-section="fares">
+            <div class="menu-left"><i class="fa-solid fa-money-bill mi"></i>Fares</div>
+          </button>
+          <button type="button" class="menu-item" data-section="terminal">
+            <div class="menu-left"><i class="fa-solid fa-map-location-dot mi"></i>Terminal</div>
+          </button>
+          <button type="button" class="menu-item" data-section="routes">
+            <div class="menu-left"><i class="fa-solid fa-road mi"></i>Routes</div>
+          </button>
+          <button type="button" class="menu-item" data-section="users">
+            <div class="menu-left"><i class="fa-solid fa-users mi"></i>Users</div>
+          </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="sidebar-bottom-links">
+            <button type="button" onclick="logout()" class="side-link text-red-400/70 hover:text-red-300 hover:bg-white/5">
+              <i class="fa-solid fa-sign-out-alt mr-2"></i> Logout
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-title-block">
+          <h2 class="topbar-title">Admin Dashboard</h2>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="info-card">
+            <div>
+              <p style="font-size: 0.75rem; color: var(--text-secondary); margin: 0 0 4px 0;">
+                <i class="fa-regular fa-clock" style="color: var(--primary); margin-right: 6px;"></i>Time
+              </p>
+              <p style="font-size: 1.25rem; font-weight: 700; color: var(--dark); margin: 0; line-height: 1;">
+                <span id="clock">12:00</span><span style="font-size: 0.75rem; margin-left: 4px;" id="ampm">PM</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="content-area">
+
+        <!-- ═══════════════ SCHEDULE SECTION ═══════════════ -->
+        <div id="schedule-section" class="section-content f1">
+          <div style="margin-bottom: 24px;">
+            <h2 class="topbar-title">Schedule Management</h2>
+            <p style="color: var(--text-secondary); margin: 8px 0 0 0;">Create, edit, and manage bus schedules</p>
+          </div>
+
+          <div class="form-section">
+            <h3><i class="fa-solid fa-plus" style="margin-right: 8px;"></i>Add New Schedule</h3>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="scheduleRoute">Route / Company</label>
+                <input type="text" id="scheduleRoute" placeholder="e.g., Solid North - Baguio">
+              </div>
+              <div class="form-group">
+                <label for="scheduleTime">First Trip Time</label>
+                <input type="time" id="scheduleTime">
+              </div>
+              <div class="form-group">
+                <label for="scheduleBus">Bus Type</label>
+                <select id="scheduleBus">
+                  <option>Regular Bus</option>
+                  <option>Mini Bus</option>
+                  <option>UV Express</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="scheduleDestination">Destination</label>
+                <input type="text" id="scheduleDestination" placeholder="e.g., Baguio City">
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-secondary" onclick="resetScheduleForm()">Clear</button>
+              <button class="btn btn-primary" onclick="addSchedule()"><i class="fa-solid fa-plus"></i> Add Schedule</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3 class="panel-title">Active Schedules</h3>
+              <span class="badge badge-info">10 Schedules</span>
+            </div>
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Code</th>
+                    <th>Route / Company</th>
+                    <th>Destination</th>
+                    <th>First Trip</th>
+                    <th>Bus Type</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="scheduleTable">
+                  <tr>
+                    <td><strong>SN</strong></td>
+                    <td>Solid North</td>
+                    <td>Baguio City</td>
+                    <td>2:00 AM</td>
+                    <td><span class="badge badge-info">Regular Bus</span></td>
+                    <td><span class="badge badge-success">Active</span></td>
+                    <td>
+                      <button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button>
+                      <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>DT</strong></td>
+                    <td>Dingalan Trans</td>
+                    <td>Dingalan, Aurora</td>
+                    <td>6:00 AM</td>
+                    <td><span class="badge badge-info">Regular Bus</span></td>
+                    <td><span class="badge badge-success">Active</span></td>
+                    <td>
+                      <button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button>
+                      <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>CS</strong></td>
+                    <td>Cisco</td>
+                    <td>Cubao, QC</td>
+                    <td>12:00 AM</td>
+                    <td><span class="badge badge-info">Regular Bus</span></td>
+                    <td><span class="badge badge-success">Active</span></td>
+                    <td>
+                      <button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button>
+                      <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>FS</strong></td>
+                    <td>Five Star</td>
+                    <td>Cubao, QC</td>
+                    <td>1:30 AM</td>
+                    <td><span class="badge badge-info">Regular Bus</span></td>
+                    <td><span class="badge badge-success">Active</span></td>
+                    <td>
+                      <button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button>
+                      <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>FP</strong></td>
+                    <td>Five Star</td>
+                    <td>Pasay City</td>
+                    <td>2:30 AM</td>
+                    <td><span class="badge badge-info">Regular Bus</span></td>
+                    <td><span class="badge badge-success">Active</span></td>
+                    <td>
+                      <button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button>
+                      <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>BW</strong></td>
+                    <td>Baliwag</td>
+                    <td>Grace Park, Caloocan</td>
+                    <td>2:50 AM</td>
+                    <td><span class="badge badge-info">Regular Bus</span></td>
+                    <td><span class="badge badge-success">Active</span></td>
+                    <td>
+                      <button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button>
+                      <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>GB</strong></td>
+                    <td>Golden Bee</td>
+                    <td>Caloocan City</td>
+                    <td>2:30 AM</td>
+                    <td><span class="badge badge-info">Regular Bus</span></td>
+                    <td><span class="badge badge-success">Active</span></td>
+                    <td>
+                      <button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button>
+                      <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>BB(MB)</strong></td>
+                    <td>Bongabon Transport Services</td>
+                    <td>Bongabon, Nueva Ecija</td>
+                    <td>6:00 AM</td>
+                    <td><span class="badge badge-yellow">Mini Bus</span></td>
+                    <td><span class="badge badge-success">Active</span></td>
+                    <td>
+                      <button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button>
+                      <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>BG(MB)</strong></td>
+                    <td>Baguio NE Transport Services</td>
+                    <td>Baguio City</td>
+                    <td>3:00 AM</td>
+                    <td><span class="badge badge-yellow">Mini Bus</span></td>
+                    <td><span class="badge badge-success">Active</span></td>
+                    <td>
+                      <button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button>
+                      <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>DL(MB)</strong></td>
+                    <td>Dingalan MUVE Transport Services</td>
+                    <td>Dingalan, Aurora</td>
+                    <td>7:00 AM</td>
+                    <td><span class="badge badge-yellow">Mini Bus</span></td>
+                    <td><span class="badge badge-success">Active</span></td>
+                    <td>
+                      <button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button>
+                      <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════════════ FARES SECTION ═══════════════ -->
+        <div id="fares-section" class="section-content" style="display: none;">
+          <div style="margin-bottom: 24px;">
+            <h2 class="topbar-title">Fares Management</h2>
+            <p style="color: var(--text-secondary); margin: 8px 0 0 0;">Set and manage fare prices for different routes</p>
+          </div>
+
+          <div class="form-section">
+            <h3><i class="fa-solid fa-plus" style="margin-right: 8px;"></i>Add New Fare</h3>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="fareRoute">Route</label>
+                <input type="text" id="fareRoute" placeholder="e.g., Cabanatuan → Baguio">
+              </div>
+              <div class="form-group">
+                <label for="fareAmount">Regular Fare (₱)</label>
+                <input type="number" id="fareAmount" placeholder="0.00" step="0.01" min="0">
+              </div>
+              <div class="form-group">
+                <label for="fareDiscounted">Discounted Fare (₱)</label>
+                <input type="number" id="fareDiscounted" placeholder="0.00" step="0.01" min="0">
+              </div>
+              <div class="form-group">
+                <label for="fareTransport">Transport Company</label>
+                <input type="text" id="fareTransport" placeholder="e.g., Solid North">
+              </div>
+              <div class="form-group">
+                <label for="fareType">Bus Type</label>
+                <select id="fareType">
+                  <option>Regular Bus</option>
+                  <option>Mini Bus</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="fareAC">Air-Conditioned</label>
+                <select id="fareAC">
+                  <option>Air-conditioned</option>
+                  <option>Non Air-conditioned</option>
+                  <option>AC & Non-AC options</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-secondary" onclick="resetFareForm()">Clear</button>
+              <button class="btn btn-primary" onclick="addFare()"><i class="fa-solid fa-plus"></i> Add Fare</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3 class="panel-title">Fare List</h3>
+              <span class="badge badge-info">10 Fares</span>
+            </div>
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Route</th>
+                    <th>Transport</th>
+                    <th>Regular Fare</th>
+                    <th>Discounted</th>
+                    <th>Bus Type</th>
+                    <th>A/C</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="fareTable">
+                  <tr>
+                    <td><strong>Cabanatuan → Baguio</strong></td>
+                    <td>Solid North</td>
+                    <td><strong>₱470.00</strong></td>
+                    <td>₱367.00</td>
+                    <td><span class="badge badge-info">Regular Bus</span></td>
+                    <td><span class="badge badge-success">AC</span></td>
+                    <td>
+                      <button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button>
+                      <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Cabanatuan → Dingalan</strong></td>
+                    <td>Dingalan Transit</td>
+                    <td><strong>₱160.00</strong></td>
+                    <td>₱130.00</td>
+                    <td><span class="badge badge-info">Regular Bus</span></td>
+                    <td><span class="badge badge-warning">Non-AC</span></td>
+                    <td>
+                      <button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button>
+                      <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Cabanatuan → Dingalan (AC)</strong></td>
+                    <td>Dingalan Transit</td>
+                    <td><strong>₱187.00</strong></td>
+                    <td>₱150.00</td>
+                    <td><span class="badge badge-info">Regular Bus</span></td>
+                    <td><span class="badge badge-success">AC</span></td>
+                    <td>
+                      <button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button>
+                      <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Cabanatuan → Cubao</strong></td>
+                    <td>Cisco</td>
+                    <td><strong>₱287.00</strong></td>
+                    <td>₱229.00</td>
+                    <td><span class="badge badge-info">Regular Bus</span></td>
+                    <td><span class="badge badge-success">AC</span></td>
+                    <td>
+                      <button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button>
+                      <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Cabanatuan → Cubao</strong></td>
+                    <td>Five Star</td>
+                    <td><strong>₱315.00</strong></td>
+                    <td>₱252.00</td>
+                    <td><span class="badge badge-info">Regular Bus</span></td>
+                    <td><span class="badge badge-success">AC</span></td>
+                    <td>
+                      <button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button>
+                      <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Cabanatuan → Pasay</strong></td>
+                    <td>Five Star</td>
+                    <td><strong>₱329.00</strong></td>
+                    <td>₱263.00</td>
+                    <td><span class="badge badge-info">Regular Bus</span></td>
+                    <td><span class="badge badge-success">AC</span></td>
+                    <td>
+                      <button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button>
+                      <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Cabanatuan → Grace Park</strong></td>
+                    <td>Baliwag</td>
+                    <td><strong>₱287.00</strong></td>
+                    <td>₱229.00</td>
+                    <td><span class="badge badge-info">Regular Bus</span></td>
+                    <td><span class="badge badge-success">AC</span></td>
+                    <td>
+                      <button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button>
+                      <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Cabanatuan → Bongabon</strong></td>
+                    <td>Bongabon Mini Bus</td>
+                    <td><strong>₱91.00</strong></td>
+                    <td>₱73.00</td>
+                    <td><span class="badge badge-yellow">Mini Bus</span></td>
+                    <td><span class="badge badge-success">AC</span></td>
+                    <td>
+                      <button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button>
+                      <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Cabanatuan → Baguio</strong></td>
+                    <td>Baguio Mini Bus</td>
+                    <td><strong>₱460.00</strong></td>
+                    <td>₱368.00</td>
+                    <td><span class="badge badge-yellow">Mini Bus</span></td>
+                    <td><span class="badge badge-success">AC</span></td>
+                    <td>
+                      <button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button>
+                      <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Cabanatuan → Dingalan</strong></td>
+                    <td>Dingalan Mini Bus</td>
+                    <td><strong>₱150.00</strong></td>
+                    <td>₱120.00</td>
+                    <td><span class="badge badge-yellow">Mini Bus</span></td>
+                    <td><span class="badge badge-success">AC</span></td>
+                    <td>
+                      <button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button>
+                      <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════════════ TERMINAL SECTION ═══════════════ -->
+        <div id="terminal-section" class="section-content" style="display: none;">
+          <div style="margin-bottom: 24px;">
+            <h2 class="topbar-title">Terminal Management</h2>
+            <p style="color: var(--text-secondary); margin: 8px 0 0 0;">Manage terminal platforms and facilities</p>
+          </div>
+
+          <div class="form-section">
+            <h3><i class="fa-solid fa-plus" style="margin-right: 8px;"></i>Add New Platform</h3>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="terminalPlatform">Platform Code</label>
+                <input type="text" id="terminalPlatform" placeholder="e.g., A1">
+              </div>
+              <div class="form-group">
+                <label for="terminalDestination">Destination</label>
+                <input type="text" id="terminalDestination" placeholder="e.g., Baguio">
+              </div>
+              <div class="form-group">
+                <label for="terminalType">Type</label>
+                <select id="terminalType">
+                  <option>Regular Bus</option>
+                  <option>Mini Bus</option>
+                  <option>UV Express</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-secondary" onclick="resetTerminalForm()">Clear</button>
+              <button class="btn btn-primary" onclick="addTerminal()"><i class="fa-solid fa-plus"></i> Add Platform</button>
+            </div>
+          </div>
+
+          <!-- Terminal Info -->
+          <div class="panel" style="margin-bottom: 24px;">
+            <div class="panel-head">
+              <h3 class="panel-title">Terminal Info</h3>
+            </div>
+            <div style="padding: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+              <div>
+                <p style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 4px 0;">Name</p>
+                <p style="font-weight: 700; color: var(--dark); margin: 0;">Sumacab Este Terminal</p>
+              </div>
+              <div>
+                <p style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 4px 0;">City</p>
+                <p style="font-weight: 700; color: var(--dark); margin: 0;">Cabanatuan City</p>
+              </div>
+              <div>
+                <p style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 4px 0;">Address</p>
+                <p style="font-weight: 700; color: var(--dark); margin: 0;">Sumacab Este, Cabanatuan City</p>
+              </div>
+              <div>
+                <p style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 4px 0;">Total Platforms</p>
+                <p style="font-weight: 700; color: var(--dark); margin: 0;">29 Platforms (A–D)</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Platforms Table -->
+          <div class="panel">
+            <div class="panel-head">
+              <h3 class="panel-title">Platform List</h3>
+              <span class="badge badge-info">29 Platforms</span>
+            </div>
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Platform</th>
+                    <th>Destination</th>
+                    <th>Type</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="terminalTable">
+                  <!-- Section A: Regular Bus -->
+                  <tr><td><strong>A1</strong></td><td>Baguio</td><td><span class="badge badge-info">Regular Bus</span></td><td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td></tr>
+                  <tr><td><strong>A2</strong></td><td>Baguio</td><td><span class="badge badge-info">Regular Bus</span></td><td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td></tr>
+                  <tr><td><strong>A3</strong></td><td>Baler</td><td><span class="badge badge-info">Regular Bus</span></td><td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td></tr>
+                  <tr><td><strong>A4</strong></td><td>Baler</td><td><span class="badge badge-info">Regular Bus</span></td><td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td></tr>
+                  <tr><td><strong>A5</strong></td><td>Dingalan</td><td><span class="badge badge-info">Regular Bus</span></td><td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td></tr>
+                  <!-- Section B: Regular Bus -->
+                  <tr><td><strong>B1</strong></td><td>Cubao</td><td><span class="badge badge-info">Regular Bus</span></td><td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td></tr>
+                  <tr><td><strong>B2</strong></td><td>Pasay</td><td><span class="badge badge-info">Regular Bus</span></td><td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td></tr>
+                  <tr><td><strong>B3</strong></td><td>Cubao</td><td><span class="badge badge-info">Regular Bus</span></td><td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td></tr>
+                  <tr><td><strong>B4</strong></td><td>Cubao</td><td><span class="badge badge-info">Regular Bus</span></td><td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td></tr>
+                  <tr><td><strong>B5</strong></td><td>Cubao</td><td><span class="badge badge-info">Regular Bus</span></td><td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td></tr>
+                  <tr><td><strong>B6</strong></td><td>Pasay</td><td><span class="badge badge-info">Regular Bus</span></td><td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td></tr>
+                  <tr><td><strong>B7</strong></td><td>Grace Park</td><td><span class="badge badge-info">Regular Bus</span></td><td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td></tr>
+                  <tr><td><strong>B8</strong></td><td>Cubao</td><td><span class="badge badge-info">Regular Bus</span></td><td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td></tr>
+                  <tr><td><strong>B9</strong></td><td>Cubao</td><td><span class="badge badge-info">Regular Bus</span></td><td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td></tr>
+                  <tr><td><strong>B10</strong></td><td>Cubao</td><td><span class="badge badge-info">Regular Bus</span></td><td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td></tr>
+                  <tr><td><strong>B11</strong></td><td>Tarlac</td><td><span class="badge badge-info">Regular Bus</span></td><td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td></tr>
+                  <tr><td><strong>B12</strong></td><td>Tarlac</td><td><span class="badge badge-info">Regular Bus</span></td><td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td></tr>
+                  <!-- Section C: Mini Bus -->
+                  <tr><td><strong>C1</strong></td><td>Bongabon Mini Bus</td><td><span class="badge badge-yellow">Mini Bus</span></td><td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td></tr>
+                  <tr><td><strong>C2</strong></td><td>Tarlac Mini Bus</td><td><span class="badge badge-yellow">Mini Bus</span></td><td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td></tr>
+                  <tr><td><strong>C3</strong></td><td>Rizal Mini Bus</td><td><span class="badge badge-yellow">Mini Bus</span></td><td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td></tr>
+                  <tr><td><strong>C4</strong></td><td>Dingalan Mini Bus</td><td><span class="badge badge-yellow">Mini Bus</span></td><td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td></tr>
+                  <tr><td><strong>C5</strong></td><td>Gabaldon Mini Bus</td><td><span class="badge badge-yellow">Mini Bus</span></td><td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td></tr>
+                  <tr><td><strong>C6</strong></td><td>Rizal Mini Bus</td><td><span class="badge badge-yellow">Mini Bus</span></td><td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td></tr>
+                  <tr><td><strong>C7</strong></td><td>Cabiao Mini Bus</td><td><span class="badge badge-yellow">Mini Bus</span></td><td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td></tr>
+                  <tr><td><strong>C8</strong></td><td>Maria Baler Dipaculao Mini Bus</td><td><span class="badge badge-yellow">Mini Bus</span></td><td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td></tr>
+                  <tr><td><strong>C9</strong></td><td>Gabaldon Mini Bus</td><td><span class="badge badge-yellow">Mini Bus</span></td><td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td></tr>
+                  <tr><td><strong>C10</strong></td><td>San Jose Mini Bus</td><td><span class="badge badge-yellow">Mini Bus</span></td><td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td></tr>
+                  <!-- Section D: UV Express -->
+                  <tr><td><strong>D1</strong></td><td>Dau</td><td><span class="badge badge-red">UV Express</span></td><td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td></tr>
+                  <tr><td><strong>D2</strong></td><td>Baguio</td><td><span class="badge badge-red">UV Express</span></td><td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════════════ ROUTES SECTION ═══════════════ -->
+        <div id="routes-section" class="section-content" style="display: none;">
+          <div style="margin-bottom: 24px;">
+            <h2 class="topbar-title">Routes Management</h2>
+            <p style="color: var(--text-secondary); margin: 8px 0 0 0;">Create and manage bus routes</p>
+          </div>
+
+          <div class="form-section">
+            <h3><i class="fa-solid fa-plus" style="margin-right: 8px;"></i>Add New Route</h3>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="routeCode">Route Code</label>
+                <input type="text" id="routeCode" placeholder="e.g., SN">
+              </div>
+              <div class="form-group">
+                <label for="routeOrigin">Origin</label>
+                <input type="text" id="routeOrigin" placeholder="e.g., Cabanatuan Terminal">
+              </div>
+              <div class="form-group">
+                <label for="routeDestination">Destination</label>
+                <input type="text" id="routeDestination" placeholder="e.g., Baguio City">
+              </div>
+              <div class="form-group">
+                <label for="routeDistance">Distance (km)</label>
+                <input type="number" id="routeDistance" placeholder="180" min="0.1" step="0.1">
+              </div>
+              <div class="form-group">
+                <label for="routeDuration">Est. Duration</label>
+                <input type="text" id="routeDuration" placeholder="e.g., 6-7 hours">
+              </div>
+              <div class="form-group">
+                <label for="routeTransport">Transport Company</label>
+                <input type="text" id="routeTransport" placeholder="e.g., Solid North">
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-secondary" onclick="resetRouteForm()">Clear</button>
+              <button class="btn btn-primary" onclick="addRoute()"><i class="fa-solid fa-plus"></i> Add Route</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3 class="panel-title">Active Routes</h3>
+              <span class="badge badge-info">10 Routes</span>
+            </div>
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Code</th>
+                    <th>Origin → Destination</th>
+                    <th>Distance</th>
+                    <th>Duration</th>
+                    <th>Transport</th>
+                    <th>Bus Type</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="routeTable">
+                  <tr>
+                    <td><strong>SN</strong></td>
+                    <td>Cabanatuan → Baguio City</td>
+                    <td>~180 km</td>
+                    <td>6-7 hrs</td>
+                    <td>Solid North</td>
+                    <td><span class="badge badge-info">Regular Bus</span></td>
+                    <td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td>
+                  </tr>
+                  <tr>
+                    <td><strong>DT</strong></td>
+                    <td>Cabanatuan → Dingalan, Aurora</td>
+                    <td>~60 km</td>
+                    <td>2-3 hrs</td>
+                    <td>Dingalan Transit</td>
+                    <td><span class="badge badge-info">Regular Bus</span></td>
+                    <td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td>
+                  </tr>
+                  <tr>
+                    <td><strong>CS</strong></td>
+                    <td>Cabanatuan → Cubao, QC</td>
+                    <td>~110 km</td>
+                    <td>4-5 hrs</td>
+                    <td>Cisco</td>
+                    <td><span class="badge badge-info">Regular Bus</span></td>
+                    <td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td>
+                  </tr>
+                  <tr>
+                    <td><strong>FS</strong></td>
+                    <td>Cabanatuan → Cubao, QC</td>
+                    <td>~110 km</td>
+                    <td>4-5 hrs</td>
+                    <td>Five Star</td>
+                    <td><span class="badge badge-info">Regular Bus</span></td>
+                    <td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td>
+                  </tr>
+                  <tr>
+                    <td><strong>FP</strong></td>
+                    <td>Cabanatuan → Pasay City</td>
+                    <td>~120 km</td>
+                    <td>4-5 hrs</td>
+                    <td>Five Star</td>
+                    <td><span class="badge badge-info">Regular Bus</span></td>
+                    <td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td>
+                  </tr>
+                  <tr>
+                    <td><strong>BW</strong></td>
+                    <td>Cabanatuan → Grace Park, Caloocan</td>
+                    <td>~100 km</td>
+                    <td>3-4 hrs</td>
+                    <td>Baliwag</td>
+                    <td><span class="badge badge-info">Regular Bus</span></td>
+                    <td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td>
+                  </tr>
+                  <tr>
+                    <td><strong>GB</strong></td>
+                    <td>Cabanatuan → Caloocan City</td>
+                    <td>~95 km</td>
+                    <td>3-4 hrs</td>
+                    <td>Golden Bee</td>
+                    <td><span class="badge badge-info">Regular Bus</span></td>
+                    <td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td>
+                  </tr>
+                  <tr>
+                    <td><strong>BB(MB)</strong></td>
+                    <td>Cabanatuan → Bongabon, Nueva Ecija</td>
+                    <td>~45 km</td>
+                    <td>1.5-2 hrs</td>
+                    <td>Bongabon Transport</td>
+                    <td><span class="badge badge-yellow">Mini Bus</span></td>
+                    <td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td>
+                  </tr>
+                  <tr>
+                    <td><strong>BG(MB)</strong></td>
+                    <td>Cabanatuan → Baguio City</td>
+                    <td>~180 km</td>
+                    <td>7-8 hrs</td>
+                    <td>Baguio NE Transport</td>
+                    <td><span class="badge badge-yellow">Mini Bus</span></td>
+                    <td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td>
+                  </tr>
+                  <tr>
+                    <td><strong>DL(MB)</strong></td>
+                    <td>Cabanatuan → Dingalan, Aurora</td>
+                    <td>~60 km</td>
+                    <td>2.5-3.5 hrs</td>
+                    <td>Dingalan MUVE Transport</td>
+                    <td><span class="badge badge-yellow">Mini Bus</span></td>
+                    <td><button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button> <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════════════ USERS SECTION ═══════════════ -->
+          <div id="users-section" class="section-content" style="display: none;">
+  <div class="panel">
+    <div class="panel-head">
+      <h3 class="panel-title">User List</h3>
+    </div>
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>User ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Type</th>
+            <th>Registration Date</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="userTable"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ✅ PUT YOUR MODAL HERE -->
+  <div id="editModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Edit Data</h2>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+
+      <div class="form-group">
+        <label>Column 1</label>
+        <input type="text" id="editCol1">
+      </div>
+
+      <div class="form-group">
+        <label>Column 2</label>
+        <input type="text" id="editCol2">
+      </div>
+
+      <div class="form-group">
+        <label>Column 3</label>
+        <input type="text" id="editCol3">
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveEdit()">Save</button>
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+    /* ── SIDEBAR ── */
+    const sidebar = document.getElementById('sidebar');
+    const collapseBtn = document.getElementById('collapseBtn');
+    const expandBtn = document.getElementById('expandBtn');
+    let collapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+
+    function applyState() {
+      if (collapsed) {
+        sidebar.classList.add('collapsed');
+        expandBtn.classList.add('visible');
+        document.body.classList.add('sidebar-collapsed');
+      } else {
+        sidebar.classList.remove('collapsed');
+        expandBtn.classList.remove('visible');
+        document.body.classList.remove('sidebar-collapsed');
+      }
+    }
+
+    applyState();
+    collapseBtn.addEventListener('click', () => { collapsed = true; localStorage.setItem('sidebarCollapsed', 'true'); applyState(); });
+    expandBtn.addEventListener('click', () => { collapsed = false; localStorage.setItem('sidebarCollapsed', 'false'); applyState(); });
+
+    /* ── SECTION NAVIGATION ── */
+    document.querySelectorAll('[data-section]').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const section = this.getAttribute('data-section');
+        document.querySelectorAll('.section-content').forEach(el => el.style.display = 'none');
+        document.getElementById(section + '-section').style.display = 'block';
+          if (section === "users") {
+        renderUsers(); // ✅ IMPORTANT FIX
+    }
+        document.querySelectorAll('.menu-item').forEach(el => {
+          el.classList.remove('active');
+          const dot = el.querySelector('.active-dot');
+          if (dot) dot.style.display = 'none';
+        });
+        this.classList.add('active');
+        const dot = this.querySelector('.active-dot');
+        if (dot) dot.style.display = 'block';
+      });
+    });
+
+    /* ── CLOCK ── */
+    const manilaTimeFmt = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', hour: 'numeric', minute: '2-digit', hour12: true });
+    function updateClock() {
+      const parts = manilaTimeFmt.formatToParts(new Date());
+      document.getElementById('clock').textContent = `${parts.find(p=>p.type==='hour').value}:${parts.find(p=>p.type==='minute').value}`;
+      document.getElementById('ampm').textContent = (parts.find(p=>p.type==='dayPeriod')?.value||'').toUpperCase();
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    /* ── LOADER ── */
+    function showLoader() { document.getElementById('pageLoader').classList.add('show'); }
+    function hideLoader() { setTimeout(() => document.getElementById('pageLoader').classList.remove('show'), 500); }
+
+    /* ── SCHEDULE ── */
+    function addSchedule() {
+      const route = document.getElementById('scheduleRoute').value;
+      const time = document.getElementById('scheduleTime').value;
+      const busType = document.getElementById('scheduleBus').value;
+      const dest = document.getElementById('scheduleDestination').value;
+      if (!route || !time || !dest) { alert('Please fill in all fields'); return; }
+      const typeClass = busType === 'Mini Bus' ? 'badge-yellow' : busType === 'UV Express' ? 'badge-red' : 'badge-info';
+      const row = `<tr>
+        <td><strong>—</strong></td>
+        <td>${route}</td>
+        <td>${dest}</td>
+        <td>${time}</td>
+        <td><span class="badge ${typeClass}">${busType}</span></td>
+        <td><span class="badge badge-success">Active</span></td>
+        <td>
+          <button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button>
+          <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button>
+        </td>
+      </tr>`;
+      document.getElementById('scheduleTable').insertAdjacentHTML('beforeend', row);
+      resetScheduleForm();
+      showLoader(); hideLoader();
+    }
+    function resetScheduleForm() {
+      ['scheduleRoute','scheduleTime','scheduleDestination'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('scheduleBus').value = 'Regular Bus';
+    }
+
+    /* ── FARES ── */
+    function addFare() {
+      const route = document.getElementById('fareRoute').value;
+      const amount = document.getElementById('fareAmount').value;
+      const discounted = document.getElementById('fareDiscounted').value;
+      const transport = document.getElementById('fareTransport').value;
+      const type = document.getElementById('fareType').value;
+      const ac = document.getElementById('fareAC').value;
+      if (!route || !amount || !transport) { alert('Please fill in all required fields'); return; }
+      const typeClass = type === 'Mini Bus' ? 'badge-yellow' : 'badge-info';
+      const acClass = ac.includes('Non') ? 'badge-warning' : 'badge-success';
+      const acLabel = ac.includes('Non') ? 'Non-AC' : ac.includes('&') ? 'AC/Non-AC' : 'AC';
+      const row = `<tr>
+        <td><strong>${route}</strong></td>
+        <td>${transport}</td>
+        <td><strong>₱${parseFloat(amount).toFixed(2)}</strong></td>
+        <td>₱${discounted ? parseFloat(discounted).toFixed(2) : '—'}</td>
+        <td><span class="badge ${typeClass}">${type}</span></td>
+        <td><span class="badge ${acClass}">${acLabel}</span></td>
+        <td>
+          <button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button>
+          <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button>
+        </td>
+      </tr>`;
+      document.getElementById('fareTable').insertAdjacentHTML('beforeend', row);
+      resetFareForm();
+      showLoader(); hideLoader();
+    }
+    function resetFareForm() {
+      ['fareRoute','fareAmount','fareDiscounted','fareTransport'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('fareType').value = 'Regular Bus';
+      document.getElementById('fareAC').value = 'Air-conditioned';
+    }
+
+    /* ── TERMINAL ── */
+    function addTerminal() {
+      const platform = document.getElementById('terminalPlatform').value;
+      const dest = document.getElementById('terminalDestination').value;
+      const type = document.getElementById('terminalType').value;
+      if (!platform || !dest) { alert('Please fill in all required fields'); return; }
+      const typeClass = type === 'Mini Bus' ? 'badge-yellow' : type === 'UV Express' ? 'badge-red' : 'badge-info';
+      const row = `<tr>
+        <td><strong>${platform}</strong></td>
+        <td>${dest}</td>
+        <td><span class="badge ${typeClass}">${type}</span></td>
+        <td>
+          <button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button>
+          <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button>
+        </td>
+      </tr>`;
+      document.getElementById('terminalTable').insertAdjacentHTML('beforeend', row);
+      resetTerminalForm();
+      showLoader(); hideLoader();
+    }
+    function resetTerminalForm() {
+      ['terminalPlatform','terminalDestination'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('terminalType').value = 'Regular Bus';
+    }
+
+    /* ── ROUTES ── */
+    function addRoute() {
+      const code = document.getElementById('routeCode').value;
+      const origin = document.getElementById('routeOrigin').value;
+      const dest = document.getElementById('routeDestination').value;
+      const distance = document.getElementById('routeDistance').value;
+      const duration = document.getElementById('routeDuration').value;
+      const transport = document.getElementById('routeTransport').value;
+      if (!code || !origin || !dest || !distance) { alert('Please fill in all required fields'); return; }
+      const row = `<tr>
+        <td><strong>${code}</strong></td>
+        <td>${origin} → ${dest}</td>
+        <td>~${distance} km</td>
+        <td>${duration}</td>
+        <td>${transport}</td>
+        <td><span class="badge badge-info">Regular Bus</span></td>
+        <td>
+          <button class="btn btn-sm btn-primary" onclick="editRow(this)"><i class="fa-solid fa-edit"></i></button>
+          <button class="btn btn-sm btn-danger" onclick="deleteRow(this)"><i class="fa-solid fa-trash"></i></button>
+        </td>
+      </tr>`;
+      document.getElementById('routeTable').insertAdjacentHTML('beforeend', row);
+      resetRouteForm();
+      showLoader(); hideLoader();
+    }
+    function resetRouteForm() {
+      ['routeCode','routeOrigin','routeDestination','routeDistance','routeDuration','routeTransport'].forEach(id => document.getElementById(id).value = '');
+    }
+
+    /* ── GENERIC ── */
+    let currentRow = null;
+
+function editRow(el) {
+  currentRow = el.closest('tr');
+  const cells = currentRow.querySelectorAll('td');
+
+  // Get values (adjust index if needed)
+  document.getElementById('editCol1').value = cells[1].innerText;
+  document.getElementById('editCol2').value = cells[2].innerText;
+  document.getElementById('editCol3').value = cells[3].innerText;
+
+  document.getElementById('editModal').classList.add('show');
+}
+    function deleteRow(el) { if (confirm('Are you sure you want to delete this item?')) { el.closest('tr').remove(); showLoader(); hideLoader(); } }
+
+    function saveEdit() {
+  if (!currentRow) return;
+
+  const cells = currentRow.querySelectorAll('td');
+
+  // Update table values
+  cells[1].innerText = document.getElementById('editCol1').value;
+  cells[2].innerText = document.getElementById('editCol2').value;
+  cells[3].innerText = document.getElementById('editCol3').value;
+
+  closeModal();
+}
+
+function closeModal() {
+  document.getElementById('editModal').classList.remove('show');
+}
+function logout() {
+    localStorage.removeItem("loggedInUser");
+    window.location.href = "login.html";
+}
+  </script>
+  <script>
+document.addEventListener("DOMContentLoaded", function () {
+    renderUsers();
+});
+
+function renderUsers() {
+    const users = JSON.parse(localStorage.getItem("users")) || [];
+    const table = document.getElementById("userTable");
+
+    if (!table) return;
+
+    table.innerHTML = users.map((user, index) => {
+
+        // SAFE CHECK (VERY IMPORTANT)
+        const email = typeof user.email === "string" ? user.email : "invalid@email";
+        const name = email.includes("@") ? email.split("@")[0] : "Unknown";
+
+        return `
+            <tr>
+                <td>#USR${String(index + 1).padStart(3, "0")}</td>
+                <td><strong>${name}</strong></td>
+                <td>${email}</td>
+                <td>${user.role || "User"}</td>
+                <td>${user.date || "N/A"}</td>
+                <td><span class="badge badge-success">Active</span></td>
+                <td>
+                   <button class="btn-delete" onclick="deleteUser(${index})">Delete</button>
+                </td>
+            </tr>
+        `;
+    }).join("");
+}
+
+function deleteUser(index) {
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+
+    if (confirm("Delete this user?")) {
+        users.splice(index, 1);
+        localStorage.setItem("users", JSON.stringify(users));
+        renderUsers(); // refresh table
+    }
+}
+</script>
+</body>
+</html>

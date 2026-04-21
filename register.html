@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Community Buddy</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+    <a href="#" class="logo" onclick="navigateToSection('home', event)">
+            <img src="logo.jpg" alt="Community Buddy logo" class="logo-icon">
+            <div>
+                <div style="font-weight: 700;">Community Buddy</div>
+                <div style="font-size: 11px; opacity: 0.85;">Community Mobility</div>
+            </div>
+        </a>
+</nav>
+
+<!-- REGISTER SECTION -->
+<section class="section" style="max-width: 500px; margin-top: 6rem;">
+    <h2 class="section-title">Register</h2>
+    <p class="section-subtitle">Create your account</p>
+
+    <form onsubmit="register(event)">
+<!-- Email --> <div class="form-group"> <label>Email Address</label> <input type="email" id="email" placeholder="you@example.com" required> </div> 
+<!-- Password --> <div class="form-group"> <label>Password</label> <input type="password" id="password" placeholder="Create a strong password" required> <small style="color:#64748b;"> Min 8 characters with uppercase, lowercase, and a number. </small> </div> 
+<!-- Confirm Password --> <div class="form-group"> <label>Confirm Password</label> <input type="password" id="confirmPassword" placeholder="Re-enter your password" required>
+<br>
+        <!-- Button -->
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                Register →
+            </button>
+        </div>
+    </form>
+
+    <p style="margin-top: 1rem; text-align:center;">
+        Already have an account? <a href="login.html">Login</a>
+    </p>
+</section>
+<script>
+function register(event) {
+    event.preventDefault();
+
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const confirmInput = document.getElementById("confirmPassword");
+
+    const email = emailInput ? emailInput.value.trim() : "";
+    const password = passwordInput ? passwordInput.value : "";
+    const confirmPassword = confirmInput ? confirmInput.value : "";
+
+    // VALIDATION
+    if (!email.includes("@")) {
+        alert("Invalid email!");
+        return;
+    }
+
+    if (password.length < 8) {
+        alert("Password must be at least 8 characters!");
+        return;
+    }
+
+    if (password !== confirmPassword) {
+        alert("Passwords do not match!");
+        return;
+    }
+
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+
+    // prevent duplicates
+    if (users.some(u => u.email === email)) {
+        alert("Email already registered!");
+        return;
+    }
+
+    const newUser = {
+        email: email,
+        password: password,
+        date: new Date().toLocaleDateString(),
+        role: "user"
+    };
+
+    users.push(newUser);
+    localStorage.setItem("users", JSON.stringify(users));
+
+    alert("Registration successful!");
+
+    localStorage.setItem("loggedInUser", JSON.stringify(newUser));
+
+    window.location.href = "home.html";
+} 
+</script>
+</body>
+</html>

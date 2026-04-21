@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Community Buddy</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo" onclick="navigateToSection('home', event)">
+            <img src="logo.jpg" alt="Community Buddy logo" class="logo-icon">
+            <div>
+                <div style="font-weight: 700;">Community Buddy</div>
+                <div style="font-size: 11px; opacity: 0.85;">Community Mobility</div>
+            </div>
+        </a>
+</nav>
+
+<!-- LOGIN SECTION -->
+<section class="section" style="max-width: 500px; margin-top: 6rem;">
+    <h2 class="section-title">Login</h2>
+    <p class="section-subtitle">Access your account</p>
+
+   <form onsubmit="login(event)">
+        <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="loginEmail" placeholder="Enter your email" required>
+        </div>
+
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="loginPassword" placeholder="Enter your password" required>
+        </div>
+        <br>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Login</button>
+        </div>
+    </form>
+
+    <p style="margin-top: 1rem; text-align:center;">
+        Don't have an account? <a href="register.html">Register</a>
+    </p>
+</section>
+
+<script>
+function login(event) {
+    event.preventDefault();
+
+const email = document.getElementById("loginEmail").value;
+const password = document.getElementById("loginPassword").value;
+
+    // 🔐 ADMIN CHECK FIRST
+    if (email === "admin@gmail.com" && password === "admin123") {
+        localStorage.setItem("loggedInUser", JSON.stringify({
+            email: email,
+            role: "admin"
+        }));
+
+        window.location.href = "admin.html";
+        return;
+    }
+
+    // 👤 NORMAL USERS
+    const users = JSON.parse(localStorage.getItem("users")) || [];
+
+    const foundUser = users.find(user => user.email === email && user.password === password);
+
+    if (foundUser) {
+        foundUser.role = "user";
+        localStorage.setItem("loggedInUser", JSON.stringify(foundUser));
+        window.location.href = "home.html";
+    } else {
+        alert("Invalid email or password");
+    }
+}
+</script>
+</body>
+</html>

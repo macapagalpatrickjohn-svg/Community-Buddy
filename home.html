@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Buddy - Community Mobility</title>
+    <link rel="stylesheet" href="style.css">
+
+    <script>
+    // Check if logged in
+    const user = localStorage.getItem("loggedInUser");
+
+    if (!user) {
+        window.location.href = "login.html";
+    }
+</script>
+
+</head>
+<body data-page="home">
+    <!-- Navigation -->
+    <nav>
+        <a href="#" class="logo" onclick="navigateToSection('home', event)">
+            <img src="logo.jpg" alt="Community Buddy logo" class="logo-icon">
+            <div>
+                <div style="font-weight: 700;">Community Buddy</div>
+                <div style="font-size: 11px; opacity: 0.85;">Community Mobility</div>
+            </div>
+        </a>
+       <ul class="nav-links">
+    <li><a href="home.html">Home</a></li>
+    <li><a href="schedules.html">Schedules</a></li>
+    <li><a href="fares.html">Fares</a></li>
+    <li><a href="terminal.html">Terminal</a></li>
+    <li><a href="routes.html">Routes</a></li>
+
+    <!-- USER PROFILE -->
+    <li id="userProfile"></li>
+</ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Home Section -->
+        <section class="section" id="home">
+            <div class="hero">
+                <div class="hero-content">
+                    <h1>Welcome to Cabanatuan City Central Transport Terminal</h1>
+                    <p>Your trusted partner for seamless urban mobility. Experience efficient, reliable, and comfortable local travel coordination for your community.</p>
+                    <div class="hero-buttons">
+                        <button class="btn btn-primary" onclick="navigateToSection('schedules', event)">
+                            View Schedules
+                        </button>
+                        <button class="btn btn-secondary" onclick="navigateToSection('terminal', event)">
+                            Explore Terminal
+                        </button>
+                    </div>
+                </div>
+                <div class="time-widget">
+                    <div class="label">Current Time</div>
+                    <div class="time" id="current-time">00:00:00</div>
+                    <div class="date" id="current-date">Loading...</div>
+                </div>
+            </div>
+
+            <div class="container">
+                <!-- Stats -->
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">📍</div>
+                        <div class="stat-number">38</div>
+                        <div class="stat-label">Active Routes</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🚌</div>
+                        <div class="stat-number">450+</div>
+                        <div class="stat-label">Daily Departures</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-number">45K+</div>
+                        <div class="stat-label">Daily Passengers</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📈</div>
+                        <div class="stat-number">96%</div>
+                        <div class="stat-label">On-Time Rate</div>
+                    </div>
+                </div>
+
+                <!-- Services -->
+                <div style="margin-bottom: 60px;">
+                    <h2 class="section-title">Essential Services</h2>
+                    <div class="services">
+                        <div class="service-card blue" onclick="navigateToSection('schedules', event)">
+                            <div class="service-icon">🕐</div>
+                            <div class="service-title">Bus Schedules</div>
+                            <div class="service-desc">View complete timetables and real-time updates for all routes</div>
+                        </div>
+                        <div class="service-card green" onclick="navigateToSection('fares', event)">
+                            <div class="service-icon">💵</div>
+                            <div class="service-title">Fare Rates</div>
+                            <div class="service-desc">Check ticket prices and available discounts</div>
+                        </div>
+                        <div class="service-card purple" onclick="navigateToSection('terminal', event)">
+                            <div class="service-icon">🗺️</div>
+                            <div class="service-title">Terminal Map</div>
+                            <div class="service-desc">Navigate platforms, facilities, and amenities</div>
+                        </div>
+                        <div class="service-card orange" onclick="navigateToSection('routes', event)">
+                            <div class="service-icon">🛣️</div>
+                            <div class="service-title">Route Info</div>
+                            <div class="service-desc">Explore routes, stops, and destinations</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Access -->
+                <div class="quick-access">
+                    <h3>Quick Actions</h3>
+                    <div class="quick-items">
+                        <div class="quick-item" onclick="navigateToSection('schedules', event)">
+                            <div class="quick-item-icon">🕐</div>
+                            <div class="quick-item-text">
+                                <h4>Check Schedule</h4>
+                                <p>Next departures</p>
+                            </div>
+                        </div>
+                        <div class="quick-item" onclick="navigateToSection('fares', event)">
+                            <div class="quick-item-icon">🎫</div>
+                            <div class="quick-item-text">
+                                <h4>View Fares</h4>
+                                <p>Pricing options</p>
+                            </div>
+                        </div>
+                        <div class="quick-item" onclick="navigateToSection('terminal', event)">
+                            <div class="quick-item-icon">📍</div>
+                            <div class="quick-item-text">
+                                <h4>Find Platform</h4>
+                                <p>Terminal layout</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Schedules Section -->
+        <section class="section hidden" id="schedules">
+            <div class="container">
+                <h2 class="section-title">Bus Schedules</h2>
+                <p class="section-subtitle">Check departure times and real-time status for all routes. Filter by route number, destination, or time of day.</p>
+
+                <div class="schedule-filters">
+                    <div class="filter-group">
+                        <label>Route Number</label>
+                        <input type="text" id="routeFilter" placeholder="e.g., R45, R32">
+                    </div>
+                    <div class="filter-group">
+                        <label>Destination</label>
+                        <select id="destinationFilter">
+                            <option value="">All Destinations</option>
+                            <option value="Downtown">Downtown</option>
+                            <option value="Airport">Airport</option>
+                            <option value="Station">Central Station</option>
+                            <option value="Harbor">Harbor</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Time</label>
+                        <input type="time" id="timeFilter">
+                    </div>
+                </div>
+
+                <table class="schedule-table">
+                    <thead>
+                        <tr>
+                            <th>Route</th>
+                            <th>Destination</th>
+                            <th>Departure</th>
+                            <th>Arrival</th>
+                            <th>Platform</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scheduleTableBody">
+                        <tr>
+                            <td><span class="route-badge">R45</span></td>
+                            <td>Downtown Center</td>
+                            <td>09:00 AM</td>
+                            <td>09:35 AM</td>
+                            <td>A2</td>
+                            <td><span class="status-badge status-on-time">On Time</span></td>
+                        </tr>
+                        <tr>
+                            <td><span class="route-badge">R32</span></td>
+                            <td>Airport Express</td>
+                            <td>09:15 AM</td>
+                            <td>10:00 AM</td>
+                            <td>B1</td>
+                            <td><span class="status-badge status-on-time">On Time</span></td>
+                        </tr>
+                        <tr>
+                            <td><span class="route-badge">R18</span></td>
+                            <td>Central Station</td>
+                            <td>09:30 AM</td>
+                            <td>10:05 AM</td>
+                            <td>C3</td>
+                            <td><span class="status-badge status-delayed">5 Min Late</span></td>
+                        </tr>
+                        <tr>
+                            <td><span class="route-badge">R07</span></td>
+                            <td>Harbor Terminal</td>
+                            <td>09:45 AM</td>
+                            <td>10:25 AM</td>
+                            <td>A1</td>
+                            <td><span class="status-badge status-on-time">On Time</span></td>
+                        </tr>
+                        <tr>
+                            <td><span class="route-badge">R23</span></td>
+                            <td>University Campus</td>
+                            <td>10:00 AM</td>
+                            <td>10:50 AM</td>
+                            <td>B4</td>
+                            <td><span class="status-badge status-on-time">On Time</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Fares Section -->
+        <section class="section hidden" id="fares">
+            <div class="container">
+                <h2 class="section-title">Fare Rates</h2>
+                <p class="section-subtitle">Affordable pricing for all passengers. Choose from single tickets, day passes, or monthly subscriptions. Discounts available for students and seniors.</p>
+
+                <div class="fares-grid">
+                    <div class="fare-card">
+                        <div class="fare-type">Single Journey</div>
+                        <div class="fare-price">₱25</div>
+                        <div class="fare-description">Valid for one bus journey</div>
+                        <div class="fare-details">
+                            <strong>Valid for:</strong><br>
+                            • Single trip anywhere<br>
+                            • No transfers<br>
+                            • Express routes +₱5
+                        </div>
+                    </div>
+
+                    <div class="fare-card">
+                        <div class="fare-type">Day Pass</div>
+                        <div class="fare-price">₱100</div>
+                        <div class="fare-description">Unlimited journeys for 24 hours</div>
+                        <div class="fare-details">
+                            <strong>Valid for:</strong><br>
+                            • 24-hour unlimited access<br>
+                            • All routes included<br>
+                            • Activates on first use
+                        </div>
+                    </div>
+
+                    <div class="fare-card">
+                        <div class="fare-type">Weekly Pass</div>
+                        <div class="fare-price">₱450</div>
+                        <div class="fare-description">7 days unlimited travel</div>
+                        <div class="fare-details">
+                            <strong>Valid for:</strong><br>
+                            • 7 consecutive days<br>
+                            • All routes & transfers<br>
+                            • Save 30%
+                        </div>
+                    </div>
+
+                    <div class="fare-card">
+                        <div class="fare-type">Monthly Pass</div>
+                        <div class="fare-price">₱1,500</div>
+                        <div class="fare-description">30 days unlimited travel</div>
+                        <div class="fare-details">
+                            <strong>Valid for:</strong><br>
+                            • 30 consecutive days<br>
+                            • Premium access<br>
+                            • Save 45%
+                        </div>
+                    </div>
+
+                    <div class="fare-card">
+                        <div class="fare-type">Student Discount</div>
+                        <div class="fare-price">₱12</div>
+                        <div class="fare-description">Special rate with valid ID</div>
+                        <div class="fare-details">
+                            <strong>Requirements:</strong><br>
+                            • Valid student ID<br>
+                            • Single journey only<br>
+                            • Not valid on express
+                        </div>
+                    </div>
+
+                    <div class="fare-card">
+                        <div class="fare-type">Senior Discount</div>
+                        <div class="fare-price">₱12</div>
+                        <div class="fare-description">Reduced fare for seniors</div>
+                        <div class="fare-details">
+                            <strong>Requirements:</strong><br>
+                            • Age 60+<br>
+                            • Valid ID required<br>
+                            • All routes eligible
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Terminal Section -->
+        <section class="section hidden" id="terminal">
+            <div class="container">
+                <h2 class="section-title">Terminal Map</h2>
+                <p class="section-subtitle">Navigate our modern terminal with ease. Find your platform, check amenities, and locate facilities.</p>
+
+                <div class="terminal-layout">
+                    <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 24px; color: #1a1a1a;">Bus Platforms</h3>
+                    <div class="platform-grid">
+                        <div class="platform-card">
+                            <div class="platform-label">A1</div>
+                            <div class="platform-info">City Routes</div>
+                        </div>
+                        <div class="platform-card">
+                            <div class="platform-label">A2</div>
+                            <div class="platform-info">City Routes</div>
+                        </div>
+                        <div class="platform-card">
+                            <div class="platform-label">B1</div>
+                            <div class="platform-info">Express Routes</div>
+                        </div>
+                        <div class="platform-card">
+                            <div class="platform-label">B2</div>
+                            <div class="platform-info">Express Routes</div>
+                        </div>
+                        <div class="platform-card">
+                            <div class="platform-label">B3</div>
+                            <div class="platform-info">Long Distance</div>
+                        </div>
+                        <div class="platform-card">
+                            <div class="platform-label">B4</div>
+                            <div class="platform-info">Long Distance</div>
+                        </div>
+                        <div class="platform-card">
+                            <div class="platform-label">C1</div>
+                            <div class="platform-info">Special Routes</div>
+                        </div>
+                        <div class="platform-card">
+                            <div class="platform-label">C2</div>
+                            <div class="platform-info">Special Routes</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background: white; padding: 40px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);">
+                    <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 24px; color: #1a1a1a;">Amenities & Services</h3>
+                    <div class="amenities">
+                        <div class="amenity-item">
+                            <div class="amenity-icon">🚻</div>
+                            <div class="amenity-text">Restrooms</div>
+                        </div>
+                        <div class="amenity-item">
+                            <div class="amenity-icon">☕</div>
+                            <div class="amenity-text">Café & Restaurant</div>
+                        </div>
+                        <div class="amenity-item">
+                            <div class="amenity-icon">💳</div>
+                            <div class="amenity-text">ATM & Ticketing</div>
+                        </div>
+                        <div class="amenity-item">
+                            <div class="amenity-icon">♿</div>
+                            <div class="amenity-text">Wheelchair Access</div>
+                        </div>
+                        <div class="amenity-item">
+                            <div class="amenity-icon">📞</div>
+                            <div class="amenity-text">Information Desk</div>
+                        </div>
+                        <div class="amenity-item">
+                            <div class="amenity-icon">🛍️</div>
+                            <div class="amenity-text">Retail Shops</div>
+                        </div>
+                        <div class="amenity-item">
+                            <div class="amenity-icon">📡</div>
+                            <div class="amenity-text">Free WiFi</div>
+                        </div>
+                        <div class="amenity-item">
+                            <div class="amenity-icon">🪑</div>
+                            <div class="amenity-text">Waiting Areas</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Routes Section -->
+        <section class="section hidden" id="routes">
+            <div class="container">
+                <h2 class="section-title">Bus Routes</h2>
+                <p class="section-subtitle">Explore our comprehensive network of bus routes serving all major destinations across the city and surrounding areas.</p>
+
+                <div class="routes-grid">
+                    <div class="route-card">
+                        <div class="route-header">
+                            <div class="route-number">R45</div>
+                        </div>
+                        <div class="route-name">Downtown Express</div>
+                        <div class="route-info">
+                            <strong>From:</strong> Central Terminal<br>
+                            <strong>To:</strong> Downtown Center<br>
+                            <strong>Distance:</strong> 12 km<br>
+                            <strong>Duration:</strong> 35 min
+                        </div>
+                        <div class="route-schedule">
+                            <strong>Schedule:</strong><br>
+                            • 6:00 AM - 11:00 PM<br>
+                            • Every 15 minutes<br>
+                            • Stop at 8 major stations
+                        </div>
+                    </div>
+
+                    <div class="route-card">
+                        <div class="route-header">
+                            <div class="route-number">R32</div>
+                        </div>
+                        <div class="route-name">Airport Express</div>
+                        <div class="route-info">
+                            <strong>From:</strong> Central Terminal<br>
+                            <strong>To:</strong> International Airport<br>
+                            <strong>Distance:</strong> 28 km<br>
+                            <strong>Duration:</strong> 45 min
+                        </div>
+                        <div class="route-schedule">
+                            <strong>Schedule:</strong><br>
+                            • 5:00 AM - 10:00 PM<br>
+                            • Every 30 minutes<br>
+                            • Direct route
+                        </div>
+                    </div>
+
+                    <div class="route-card">
+                        <div class="route-header">
+                            <div class="route-number">R18</div>
+                        </div>
+                        <div class="route-name">Central Station Link</div>
+                        <div class="route-info">
+                            <strong>From:</strong> Central Terminal<br>
+                            <strong>To:</strong> Central Station<br>
+                            <strong>Distance:</strong> 5 km<br>
+                            <strong>Duration:</strong> 20 min
+                        </div>
+                        <div class="route-schedule">
+                            <strong>Schedule:</strong><br>
+                            • 6:30 AM - 10:30 PM<br>
+                            • Every 10 minutes<br>
+                            • 12 stops
+                        </div>
+                    </div>
+
+                    <div class="route-card">
+                        <div class="route-header">
+                            <div class="route-number">R07</div>
+                        </div>
+                        <div class="route-name">Harbor Terminal</div>
+                        <div class="route-info">
+                            <strong>From:</strong> Central Terminal<br>
+                            <strong>To:</strong> Harbor Terminal<br>
+                            <strong>Distance:</strong> 8 km<br>
+                            <strong>Duration:</strong> 25 min
+                        </div>
+                        <div class="route-schedule">
+                            <strong>Schedule:</strong><br>
+                            • 6:00 AM - 11:00 PM<br>
+                            • Every 20 minutes<br>
+                            • Waterfront access
+                        </div>
+                    </div>
+
+                    <div class="route-card">
+                        <div class="route-header">
+                            <div class="route-number">R23</div>
+                        </div>
+                        <div class="route-name">University Campus</div>
+                        <div class="route-info">
+                            <strong>From:</strong> Central Terminal<br>
+                            <strong>To:</strong> University Campus<br>
+                            <strong>Distance:</strong> 15 km<br>
+                            <strong>Duration:</strong> 40 min
+                        </div>
+                        <div class="route-schedule">
+                            <strong>Schedule:</strong><br>
+                            • 6:00 AM - 11:00 PM<br>
+                            • Every 15 minutes<br>
+                            • Student-friendly
+                        </div>
+                    </div>
+
+                    <div class="route-card">
+                        <div class="route-header">
+                            <div class="route-number">R12</div>
+                        </div>
+                        <div class="route-name">Suburb Connector</div>
+                        <div class="route-info">
+                            <strong>From:</strong> Central Terminal<br>
+                            <strong>To:</strong> North Suburbs<br>
+                            <strong>Distance:</strong> 18 km<br>
+                            <strong>Duration:</strong> 50 min
+                        </div>
+                        <div class="route-schedule">
+                            <strong>Schedule:</strong><br>
+                            • 5:30 AM - 11:30 PM<br>
+                            • Every 20 minutes<br>
+                            • 15 residential stops
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>Community Buddy</h4>
+                <p>Keeping communities connected with reliable, friendly, and efficient local transit and support information.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <div class="footer-links">
+                    <a href="#" onclick="navigateToSection('schedules', event)">View Schedules</a>
+                    <a href="#" onclick="navigateToSection('fares', event)">Check Fares</a>
+                    <a href="#" onclick="navigateToSection('terminal', event)">Terminal Map</a>
+                    <a href="#" onclick="navigateToSection('routes', event)">All Routes</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            © 2026 Community Buddy. All rights reserved.
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+document.addEventListener("DOMContentLoaded", function () {
+    const currentUser = JSON.parse(localStorage.getItem("loggedInUser"));
+
+    if (currentUser) {
+        const name = currentUser.email.split("@")[0];
+
+        let adminBtn = "";
+
+        if (currentUser.role === "admin") {
+            adminBtn = `<a href="admin.html" class="btn btn-secondary">Admin Panel</a>`;
+        }
+
+        document.getElementById("userProfile").innerHTML = `
+            <span> ${name}</span>
+            ${adminBtn}
+            <button onclick="logout()" class="btn btn-secondary">Logout</button>
+        `;
+    }
+});
+
+function logout() {
+    localStorage.removeItem("loggedInUser");
+    window.location.href = "login.html";
+}
+</script>
+</body>
+</html>
